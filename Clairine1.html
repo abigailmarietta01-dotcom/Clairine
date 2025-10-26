@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Claw Machine — Anchor · Card 1</title>
+<style>
+  :root{
+    --bg:#FFFDFC;
+    --panel:#F7F9FF;
+    --accent1:#FFB7D0; /* pink */
+    --accent2:#BEE8FF; /* blue */
+    --accent3:#FFF2B2; /* soft yellow */
+    --text:#363238;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family: Inter, "Segoe UI", Roboto, system-ui, -apple-system;
+    background: linear-gradient(180deg, #fffefd, #f6fbff);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    color:var(--text);
+  }
+
+  .stage{
+    width:920px;
+    max-width:96vw;
+    background: linear-gradient(180deg, var(--panel), #ffffff);
+    border-radius:18px;
+    padding:20px;
+    box-shadow: 0 18px 40px rgba(60,70,90,0.08);
+    border:1px solid rgba(200,200,220,0.4);
+  }
+
+  .header{
+    display:flex;
+    gap:14px;
+    align-items:center;
+  }
+  .logo{
+    width:74px;height:74px;border-radius:14px;
+    background:linear-gradient(180deg,var(--accent2),var(--accent1));
+    display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:26px;
+    box-shadow: 0 8px 20px rgba(160,140,200,0.06);
+  }
+  .title{
+    font-size:20px;
+    font-weight:700;
+  }
+  .subtitle{color:#6b6b80;font-size:13px;margin-top:6px}
+
+  .machine-wrap{
+    margin-top:18px;
+    display:flex;
+    gap:18px;
+    align-items:flex-start;
+    justify-content:center;
+  }
+
+  /* machine */
+  .machine{
+    width:560px;
+    max-width:60vw;
+    background: linear-gradient(180deg,#fff,#f7fbff);
+    border-radius:12px;
+    padding:18px;
+    position:relative;
+    box-shadow: 0 8px 24px rgba(80,90,120,0.05);
+    overflow:hidden;
+  }
+
+  .screen{
+    height:360px;
+    border-radius:10px;
+    background: linear-gradient(180deg,#fdfbff,#f6fbff);
+    border: 6px solid rgba(255,255,255,0.6);
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* decorative bunting */
+  .bunting{position:absolute;inset:8px 0 auto 0;height:56px;display:flex;gap:8px;align-items:center;justify-content:center;pointer-events:none}
+  .flag{width:46px;height:26px;border-radius:6px;box-shadow:0 3px 8px rgba(0,0,0,0.05)}
+  .f1{background:var(--accent1)} .f2{background:var(--accent2)} .f3{background:var(--accent3)}
+
+  /* claw track and claw */
+  .track{
+    position:absolute;
+    inset:56px 0 auto 0;
+    height:280px;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    pointer-events:none;
+  }
+
+  .rail{
+    width:80%;
+    height:8px;
+    background:linear-gradient(90deg,#f0f4ff,#fff);
+    border-radius:6px;
+    margin-top:6px;
+    position:relative;
+  }
+
+  .claw-holder{
+    position:absolute;
+    top:-6px;
+    left:calc(50% - 28px);
+    transform:translateX(0);
+    transition: left 0.9s cubic-bezier(.2,.9,.3,1);
+    width:56px;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+  }
+
+  .claw {
+    width:56px;height:56px;border-radius:8px;
+    background: linear-gradient(180deg,#ffeff8,#ffdbe8);
+    border:4px solid rgba(255,255,255,0.7);
+    box-shadow: 0 8px 18px rgba(180,150,190,0.08);
+    position:relative;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  /* the arm - visually extends down */
+  .arm{
+    position:absolute;
+    top:46px;
+    width:6px;
+    background:linear-gradient(180deg,#f1dede,#ffd9eb);
+    left:50%;
+    transform:translateX(-50%);
+    height:0;
+    border-radius:6px;
+    transition: height 0.7s cubic-bezier(.2,.9,.3,1);
+  }
+
+  .grabber{
+    position:absolute;
+    top: calc(46px + 0px);
+    left:50%;
+    transform:translateX(-50%);
+    width:72px;height:48px;border-radius:8px;
+    display:flex;align-items:center;justify-content:space-around;
+    transform-origin:center top;
+    transition: top 0.7s cubic-bezier(.2,.9,.3,1), transform 0.25s;
+    pointer-events:none;
+  }
+  .pincer{width:18px;height:30px;border-radius:6px;background:linear-gradient(180deg,#ffdbe8,#ffc6dd);box-shadow:0 3px 8px rgba(0,0,0,0.06)}
+  .pincer.left{transform:rotate(-18deg)}
+  .pincer.right{transform:rotate(18deg)}
+
+  /* floor & plush area */
+  .floor{
+    position:absolute;bottom:14px;left:10px;right:10px;height:120px;border-radius:8px;background:linear-gradient(180deg,#fff,#fffaf0);box-shadow:inset 0 6px 14px rgba(0,0,0,0.03);
+    display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;
+  }
+
+  .plush{
+    width:92px;height:92px;border-radius:14px;background:linear-gradient(180deg,#fff0f8,#ffdff0);display:flex;align-items:center;justify-content:center;font-weight:800;color:#6d3b4f;box-shadow:0 10px 26px rgba(140,90,120,0.08); position:relative;
+    transition: transform 0.6s cubic-bezier(.2,.9,.3,1), top 0.6s;
+  }
+  .plush .face{
+    font-size:40px;line-height:1; user-select:none;
+  }
+
+  /* controls */
+  .controls{
+    width:300px;
+    max-width:34vw;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    align-items:center;
+    justify-content:flex-start;
+  }
+  .info{
+    padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.7);backdrop-filter:blur(6px);font-weight:700;text-align:center;
+  }
+  .btn{
+    padding:12px 16px;border-radius:12px;border:none;font-weight:800;background:linear-gradient(180deg,var(--accent1),#ff98c6);color:white;cursor:pointer;box-shadow:0 8px 24px rgba(200,120,170,0.12);
+    width:100%;
+  }
+  .btn.secondary{background:linear-gradient(180deg,var(--accent2),#8fd7ff); color:#133; font-weight:800}
+
+  /* message card */
+  .message-card{
+    margin-top:14px;
+    background:linear-gradient(180deg,#ffffff,#fffefa);
+    border-radius:12px;padding:14px;border:1px solid rgba(200,200,220,0.5);
+    text-align:center; min-height:120px; display:flex;align-items:center;justify-content:center;flex-direction:column;
+  }
+  .message-text{ font-weight:700; font-size:16px; color:var(--text); min-height:72px; }
+  .subtext{ font-weight:600; font-size:14px; color:#6b6b80; margin-top:8px; opacity:0.95 }
+
+  /* typing caret */
+  .caret{display:inline-block;width:8px;height:18px;background:var(--text);margin-left:8px;animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* success sparkle */
+  .sparkles{position:absolute;inset:0;pointer-events:none}
+  .sparkles .dot{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--accent1);opacity:0;transform:scale(.4);}
+
+  /* responsive */
+  @media (max-width:760px){
+    .stage{padding:14px}
+    .machine-wrap{flex-direction:column;align-items:center}
+    .machine{width:96%}
+    .controls{width:92%}
+  }
+</style>
+</head>
+<body>
+<div class="stage" role="application" aria-label="Kartu capit boneka — Divisi Ticketing">
+  <div class="header">
+    <div class="logo">A</div>
+    <div>
+      <div class="title">Divisi Ticketing · Project Anchor</div>
+      <div class="subtitle">Mini Claw Machine — Card 1 dari 12</div>
+    </div>
+  </div>
+
+  <div class="machine-wrap">
+    <div class="machine" id="machine">
+      <div class="screen" id="screen">
+        <div class="bunting" aria-hidden="true">
+          <div class="flag f1"></div><div class="flag f2"></div><div class="flag f3"></div>
+        </div>
+
+        <div class="track" aria-hidden="true">
+          <div class="rail" id="rail">
+            <div class="claw-holder" id="clawHolder">
+              <div class="claw" id="claw">
+                <div style="font-size:12px;color:rgba(80,40,60,0.08)">●</div>
+              </div>
+              <div class="arm" id="arm"></div>
+              <div class="grabber" id="grabber">
+                <div class="pincer left" id="pincerL"></div>
+                <div class="pincer right" id="pincerR"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="floor" id="floor">
+          <div class="plush" id="plush" aria-hidden="true">
+            <div class="face">ʕ•ᴥ•ʔ</div>
+          </div>
+        </div>
+
+        <!-- sparkles -->
+        <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="controls" aria-hidden="false">
+      <div class="info">Tekan <strong>START</strong> untuk menggerakkan capit. Saat boneka terangkat → ucapan manis akan muncul ✨</div>
+      <button class="btn" id="startBtn" aria-label="Start game">▶️ START</button>
+      <button class="btn secondary" id="tryBtn" style="display:none">COBA LAGI</button>
+
+      <div class="message-card" id="messageCard" aria-live="polite" style="opacity:0; transform:translateY(8px); transition: all .45s;">
+        <div class="message-text" id="messageText"></div>
+        <div class="subtext" id="subText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:12px;font-size:12px;color:#6b6b80;text-align:center">Tema • Claw Machine — Pastel Imut · Interaktif</div>
+</div>
+
+<script>
+/* =========================
+   Config & messages
+   ========================= */
+const messages = [
+  "🌸 Hai Clairine! Terima kasih ya ketua Project Anchor yang paling gacor. kamu keren banget bisa sekuat itu, walau aku bukan orangtuamu tp aku mau ngomong klo aku bangga sama kamu, Terus jadi versi terbaik dari dirimu ya clair.",
+  "💖 Kamu bukan cuma rekan kerja ticketing, tapi cahaya kecil ngebuat tim ini bersinar lebih indah (ini text saran dari chat gpt soalnya aku ga puitis). Maaf ya kalau dari aku ada salah selama di project anchor. sekali lagi selamat ya bu ketua."
+];
+
+const startBtn = document.getElementById('startBtn');
+const tryBtn = document.getElementById('tryBtn');
+const clawHolder = document.getElementById('clawHolder');
+const arm = document.getElementById('arm');
+const grabber = document.getElementById('grabber');
+const pincerL = document.getElementById('pincerL');
+const pincerR = document.getElementById('pincerR');
+const plush = document.getElementById('plush');
+const messageCard = document.getElementById('messageCard');
+const messageText = document.getElementById('messageText');
+const subText = document.getElementById('subText');
+const sparkles = document.getElementById('sparkles');
+const rail = document.getElementById('rail');
+
+let audioCtx = null;
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+
+/* helper sound functions */
+function initAudio(){ if(!audioCtx && AudioCtx) audioCtx = new AudioCtx(); }
+function beep(freq, time=0.08){
+  if(!audioCtx) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type='square';
+  o.frequency.value = freq;
+  g.gain.value = 0.0001;
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start();
+  g.gain.linearRampToValueAtTime(0.06, audioCtx.currentTime + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + time);
+  o.stop(audioCtx.currentTime + time + 0.02);
+}
+
+/* small random sparkles generator */
+function showSparkles(){
+  sparkles.innerHTML = '';
+  for(let i=0;i<18;i++){
+    const d = document.createElement('div');
+    d.className = 'dot';
+    const x = Math.random() * 92 + 4; // %
+    const y = Math.random() * 60 + 8; // %
+    d.style.left = x + '%';
+    d.style.top = y + '%';
+    d.style.background = ['#FFB7D0','#BEE8FF','#FFF2B2','#CFF7E1','#EFD9FF'][Math.floor(Math.random()*5)];
+    sparkles.appendChild(d);
+    // animate
+    (function(el){
+      setTimeout(()=>{ el.style.transition = 'all .45s cubic-bezier(.2,.9,.3,1)'; el.style.opacity = 1; el.style.transform = 'scale(1)'; el.style.width='10px'; el.style.height='10px'; }, 60 + Math.random()*200);
+      setTimeout(()=>{ el.style.opacity = 0; el.style.transform = 'scale(.3)'; }, 1200 + Math.random()*800);
+    })(d);
+  }
+}
+
+/* typing effect for message lines */
+function typeText(targetEl, text, speed=18){
+  targetEl.textContent = '';
+  return new Promise(resolve=>{
+    let i=0;
+    function step(){
+      if(i < text.length){
+        targetEl.textContent += text[i++];
+        // occasional pop
+        if(Math.random() > 0.7) beep(1200 + Math.random()*600, 0.04);
+        setTimeout(step, speed + Math.random()*18);
+      } else { resolve(); }
+    }
+    step();
+  });
+}
+
+/* reset visuals */
+function resetMachine(){
+  // claw center
+  clawHolder.style.left = 'calc(50% - 28px)';
+  arm.style.height = '0px';
+  grabber.style.top = '46px';
+  plush.style.transform = 'translateY(0)';
+  plush.style.top = '0';
+  messageCard.style.opacity = 0;
+  messageCard.style.transform = 'translateY(8px)';
+  tryBtn.style.display = 'none';
+  startBtn.style.display = 'inline-block';
+  sparkles.innerHTML = '';
+}
+
+/* main sequence */
+async function playSequence(){
+  initAudio();
+  // disable start
+  startBtn.disabled = true;
+  startBtn.style.opacity = 0.7;
+
+  // move claw to slightly left or right randomly to feel dynamic
+  const offset = (Math.random()*220 - 110); // px
+  const railRect = rail.getBoundingClientRect();
+  let leftPercent = 50 + (offset / railRect.width) * 100;
+  leftPercent = Math.max(10, Math.min(90, leftPercent));
+  clawHolder.style.left = `calc(${leftPercent}% - 28px)`;
+  // small rail beep
+  beep(600, 0.06);
+
+  // wait for travel
+  await new Promise(r => setTimeout(r, 900));
+
+  // lower arm
+  arm.style.height = '150px'; // lower
+  grabber.style.top = (46 + 150) + 'px';
+  beep(750, 0.08);
+
+  await new Promise(r => setTimeout(r, 780));
+
+  // close pincers (visual)
+  pincerL.style.transform = 'rotate(-6deg)';
+  pincerR.style.transform = 'rotate(6deg)';
+  beep(950, 0.06);
+
+  // small chance of "miss" - but design: always success for card
+  await new Promise(r => setTimeout(r, 380));
+
+  // lift arm
+  arm.style.height = '0px';
+  grabber.style.top = '46px';
+  beep(1200, 0.06);
+
+  // animate plush grabbed upward and follow claw horizontally
+  // compute translation based on claw position
+  const railRect2 = rail.getBoundingClientRect();
+  const machineRect = document.getElementById('machine').getBoundingClientRect();
+  const holderRect = clawHolder.getBoundingClientRect();
+  const plushRect = plush.getBoundingClientRect();
+
+  // visually lift plush and move horizontally to claw
+  // Use transforms for smoothness
+  const toX = holderRect.left + holderRect.width/2 - (plushRect.left + plushRect.width/2);
+  plush.style.transition = 'transform 0.9s cubic-bezier(.2,.9,.3,1)';
+  plush.style.transform = `translate(${toX}px, -160px) scale(0.98)`;
+  beep(1400, 0.12);
+  await new Promise(r => setTimeout(r, 980));
+
+  // slight wiggle success
+  plush.style.transform = `translate(${toX}px, -170px) scale(1) rotate(-6deg)`;
+  await new Promise(r => setTimeout(r, 220));
+
+  // show sparkles
+  showSparkles();
+  beep(1800, 0.14);
+
+  // reveal message card with typing of first message
+  messageCard.style.opacity = 1;
+  messageCard.style.transform = 'translateY(0)';
+  // type first line
+  await typeText(messageText, messages[0], 18);
+  // small pause then second line (in subtext)
+  await new Promise(r => setTimeout(r, 700));
+  await typeText(subText, messages[1], 16);
+
+  // show try again
+  tryBtn.style.display = 'inline-block';
+  startBtn.style.display = 'none';
+  startBtn.disabled = false;
+}
+
+/* init */
+resetMachine();
+
+/* event handlers */
+startBtn.addEventListener('click', async ()=>{
+  // ensure audio allowed on first user gesture
+  if(!audioCtx && AudioCtx) audioCtx = new AudioCtx();
+  await playSequence();
+});
+
+tryBtn.addEventListener('click', ()=>{
+  // clear texts and reset then let user try again
+  messageText.textContent = '';
+  subText.textContent = '';
+  // animate plush back
+  plush.style.transition = 'transform 0.6s cubic-bezier(.2,.9,.3,1)';
+  plush.style.transform = 'translateY(0) scale(1) rotate(0)';
+  setTimeout(()=>{ resetMachine(); }, 420);
+});
+
+/* keyboard accessibility: space/enter to start */
+document.addEventListener('keydown', (e)=>{
+  if((e.key === 'Enter' || e.key === ' ') && startBtn.style.display !== 'none'){
+    e.preventDefault();
+    startBtn.click();
+  }
+});
+</script>
+</body>
+</html>
